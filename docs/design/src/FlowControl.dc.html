@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Fluvia: керування агентами</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@200;300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+body{margin:0}
+.fl{animation:fl 30s ease-in-out infinite alternate}
+@keyframes fl{from{transform:translateX(0)}to{transform:translateX(-110px)}}
+@media (prefers-reduced-motion:reduce){.fl{animation:none}}
+</style>
+</helmet>
+<div style="position: relative; width: 1440px; height: 900px; box-sizing: border-box; overflow: hidden; font-family: Geologica, Manrope, system-ui, sans-serif; font-size: 15px; line-height: 1.4; color: #F6F8FB; background: #08090D">
+<div aria-hidden="true" style="position: absolute; left: -20px; top: -126px; width: 1640px; height: 705px; transform: scaleY({{ a.sc }}); filter: {{ a.flt }}; opacity: {{ a.op }}; transition: transform .5s, filter .5s, opacity .5s; "><img class="fl" src="/_blob/e56a4d1d8ac8bcd65af69c4486ef2caf" alt="" style="display: block; width: 1640px; height: 705px; animation-duration: {{ a.dur }}; animation-play-state: {{ a.play }}"></div>
+<div aria-hidden="true" style="position: absolute; left: -20px; top: 122px; width: 1640px; height: 705px; transform: scaleY({{ b.sc }}); filter: {{ b.flt }}; opacity: {{ b.op }}; transition: transform .5s, filter .5s, opacity .5s; "><img class="fl" src="/_blob/63530a49bea4fd09254f687e6bfe080c" alt="" style="display: block; width: 1640px; height: 705px; animation-duration: {{ b.dur }}; animation-play-state: {{ b.play }}"></div>
+<div aria-hidden="true" style="position: absolute; left: -20px; top: 370px; width: 1640px; height: 705px; transform: scaleY({{ c.sc }}); filter: {{ c.flt }}; opacity: {{ c.op }}; transition: transform .5s, filter .5s, opacity .5s; "><img class="fl" src="/_blob/1a61aa63d47bb75db1e5b22d6f8f4430" alt="" style="display: block; width: 1640px; height: 705px; animation-duration: {{ c.dur }}; animation-play-state: {{ c.play }}"></div>
+<div style="position: absolute; left: 36px; right: 36px; top: 20px; display: flex; justify-content: flex-end; align-items: center"><span style="height: 42px; padding: 0 20px; border-radius: 21px; background: rgba(26,29,39,0.50); backdrop-filter: blur(34px) saturate(1.8); -webkit-backdrop-filter: blur(34px) saturate(1.8); display: flex; align-items: center; gap: 18px; color: #D5DAE3"><span>UA</span><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block"><path d="M3 9.5a13 13 0 0 1 18 0M6.2 13a8.4 8.4 0 0 1 11.6 0M9.4 16.4a3.8 3.8 0 0 1 5.2 0"/></svg><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block"><path d="M4 9.5v5h3.5l5 4v-13l-5 4zM16 9a4.5 4.5 0 0 1 0 6"/></svg><span>84%</span><span>08:55</span></span></div>
+<h1 style="position: absolute; margin: 0; left: 48px; top: 27px; font-size: 20px; font-weight: 400">Агенти займають {{ sum }} з 12 дозволених ядер</h1>
+<div style="position: absolute; left: 48px; top: 164px; width: 330px"><h2 style="margin: 0; font-size: 46px; font-weight: 600; letter-spacing: -1px; line-height: 1.1; text-shadow: 0 2px 24px rgba(8,9,13,0.75)">landing</h2><div style="margin-top: 10px; display: inline-block; padding: 7px 16px; background: rgba(26,29,39,0.50); border-radius: 18px; backdrop-filter: blur(34px) saturate(1.8); -webkit-backdrop-filter: blur(34px) saturate(1.8); box-shadow: inset 0 30px 60px rgba(255,255,255,0.07), inset 0 -30px 60px rgba(255,255,255,0.05), 0 12px 30px rgba(0,0,0,0.25); ">{{ a.status }}</div></div>
+<div style="position: absolute; right: 36px; top: 142px; width: 640px; height: 168px; box-sizing: border-box; padding: 24px 28px; display: grid; grid-template-columns: 1fr auto; column-gap: 32px; background: rgba(26,29,39,0.50); border-radius: 36px; backdrop-filter: blur(34px) saturate(1.8); -webkit-backdrop-filter: blur(34px) saturate(1.8); box-shadow: inset 0 30px 60px rgba(255,255,255,0.07), inset 0 -30px 60px rgba(255,255,255,0.05), 0 40px 90px rgba(0,0,0,0.38); ">
+<div style="display: flex; flex-direction: column; justify-content: space-between">
+<label style="display: flex; flex-direction: column; gap: 4px"><span style="display: flex; justify-content: space-between"><span>Процесор: зайнято {{ a.cpu }}</span><span style="font-weight: 600">ліміт {{ a.limT }}</span></span><input type="range" min="1" max="12" step="1" value="{{ a.lim }}" onChange="{{ a.setLim }}" style="width: 100%; height: 28px; margin: 0; accent-color: #4DB4FF"></label>
+<label style="display: flex; flex-direction: column; gap: 4px"><span style="display: flex; justify-content: space-between"><span>Пам'ять: зайнято {{ a.mem }}</span><span style="font-weight: 600">ліміт {{ a.mlimT }}</span></span><input type="range" min="2" max="24" step="1" value="{{ a.mlim }}" onChange="{{ a.setMlim }}" style="width: 100%; height: 28px; margin: 0; accent-color: #4DB4FF"></label>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px; justify-content: center; width: 150px">
+<button onClick="{{ a.toggle }}" style="font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; height: 50px; border-radius: 25px; background: #F6F8FB; color: #0B0D12; font-weight: 600">{{ a.tT }}</button>
+<button onClick="{{ a.stop }}" style="font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; height: 50px; border-radius: 25px; background: rgba(255,255,255,0.14); font-weight: 600">{{ a.sT }}</button></div>
+</div>
+<div style="position: absolute; left: 48px; top: 412px; width: 330px"><h2 style="margin: 0; font-size: 46px; font-weight: 600; letter-spacing: -1px; line-height: 1.1; text-shadow: 0 2px 24px rgba(8,9,13,0.75)">shop-api</h2><div style="margin-top: 10px; display: inline-block; padding: 7px 16px; background: rgba(26,29,39,0.50); border-radius: 18px; backdrop-filter: blur(34px) saturate(1.8); -webkit-backdrop-filter: blur(34px) saturate(1.8); box-shadow: inset 0 30px 60px rgba(255,255,255,0.07), inset 0 -30px 60px rgba(255,255,255,0.05), 0 12px 30px rgba(0,0,0,0.25); ">{{ b.status }}</div></div>
+<div style="position: absolute; right: 36px; top: 390px; width: 640px; height: 168px; box-sizing: border-box; padding: 24px 28px; display: grid; grid-template-columns: 1fr auto; column-gap: 32px; background: rgba(26,29,39,0.50); border-radius: 36px; backdrop-filter: blur(34px) saturate(1.8); -webkit-backdrop-filter: blur(34px) saturate(1.8); box-shadow: inset 0 30px 60px rgba(255,255,255,0.07), inset 0 -30px 60px rgba(255,255,255,0.05), 0 40px 90px rgba(0,0,0,0.38); ">
+<div style="display: flex; flex-direction: column; justify-content: space-between">
+<label style="display: flex; flex-direction: column; gap: 4px"><span style="display: flex; justify-content: space-between"><span>Процесор: зайнято {{ b.cpu }}</span><span style="font-weight: 600">ліміт {{ b.limT }}</span></span><input type="range" min="1" max="12" step="1" value="{{ b.lim }}" onChange="{{ b.setLim }}" style="width: 100%; height: 28px; margin: 0; accent-color: #FF6A52"></label>
+<label style="display: flex; flex-direction: column; gap: 4px"><span style="display: flex; justify-content: space-between"><span>Пам'ять: зайнято {{ b.mem }}</span><span style="font-weight: 600">ліміт {{ b.mlimT }}</span></span><input type="range" min="2" max="24" step="1" value="{{ b.mlim }}" onChange="{{ b.setMlim }}" style="width: 100%; height: 28px; margin: 0; accent-color: #FF6A52"></label>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px; justify-content: center; width: 150px">
+<button onClick="{{ b.toggle }}" style="font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; height: 50px; border-radius: 25px; background: #F6F8FB; color: #0B0D12; font-weight: 600">{{ b.tT }}</button>
+<button onClick="{{ b.stop }}" style="font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; height: 50px; border-radius: 25px; background: rgba(255,255,255,0.14); font-weight: 600">{{ b.sT }}</button></div>
+</div>
+<div style="position: absolute; left: 48px; top: 660px; width: 330px"><h2 style="margin: 0; font-size: 46px; font-weight: 600; letter-spacing: -1px; line-height: 1.1; text-shadow: 0 2px 24px rgba(8,9,13,0.75)">crm-core</h2><div style="margin-top: 10px; display: inline-block; padding: 7px 16px; background: rgba(26,29,39,0.50); border-radius: 18px; backdrop-filter: blur(34px) saturate(1.8); -webkit-backdrop-filter: blur(34px) saturate(1.8); box-shadow: inset 0 30px 60px rgba(255,255,255,0.07), inset 0 -30px 60px rgba(255,255,255,0.05), 0 12px 30px rgba(0,0,0,0.25); ">{{ c.status }}</div></div>
+<div style="position: absolute; right: 36px; top: 638px; width: 640px; height: 168px; box-sizing: border-box; padding: 24px 28px; display: grid; grid-template-columns: 1fr auto; column-gap: 32px; background: rgba(26,29,39,0.50); border-radius: 36px; backdrop-filter: blur(34px) saturate(1.8); -webkit-backdrop-filter: blur(34px) saturate(1.8); box-shadow: inset 0 30px 60px rgba(255,255,255,0.07), inset 0 -30px 60px rgba(255,255,255,0.05), 0 40px 90px rgba(0,0,0,0.38); ">
+<div style="display: flex; flex-direction: column; justify-content: space-between">
+<label style="display: flex; flex-direction: column; gap: 4px"><span style="display: flex; justify-content: space-between"><span>Процесор: зайнято {{ c.cpu }}</span><span style="font-weight: 600">ліміт {{ c.limT }}</span></span><input type="range" min="1" max="12" step="1" value="{{ c.lim }}" onChange="{{ c.setLim }}" style="width: 100%; height: 28px; margin: 0; accent-color: #A8EC3A"></label>
+<label style="display: flex; flex-direction: column; gap: 4px"><span style="display: flex; justify-content: space-between"><span>Пам'ять: зайнято {{ c.mem }}</span><span style="font-weight: 600">ліміт {{ c.mlimT }}</span></span><input type="range" min="2" max="24" step="1" value="{{ c.mlim }}" onChange="{{ c.setMlim }}" style="width: 100%; height: 28px; margin: 0; accent-color: #A8EC3A"></label>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px; justify-content: center; width: 150px">
+<button onClick="{{ c.toggle }}" style="font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; height: 50px; border-radius: 25px; background: #F6F8FB; color: #0B0D12; font-weight: 600">{{ c.tT }}</button>
+<button onClick="{{ c.stop }}" style="font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; height: 50px; border-radius: 25px; background: rgba(255,255,255,0.14); font-weight: 600">{{ c.sT }}</button></div>
+</div>
+
+<div style="position: absolute; left: 48px; bottom: 28px; color: #D5DAE3">Товщина течії показує ліміт, швидкість показує навантаження</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1440, "height": 900}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.d = {
+a: { cpu: 0.1, mem: 1.1, max: 0.1, base: 2, text: 'чекає відповіді' },
+b: { cpu: 2.1, mem: 3.2, max: 2.1, base: 4, text: 'проганяє тести' },
+c: { cpu: 4.4, mem: 7.6, max: 6.5, base: 8, text: 'збирає проєкт' }
+};
+this.state = { lim: { a: 2, b: 4, c: 8 }, mlim: { a: 4, b: 8, c: 16 }, paused: {}, off: {} };
+}
+renderVals() {
+const s = this.state, f = (n) => n.toFixed(1).replace('.', ',');
+const cores = (n) => n + (n === 1 ? ' ядро' : n < 5 ? ' ядра' : ' ядер');
+let sum = 0;
+const mk = (k) => {
+const d = this.d[k], z = !!s.paused[k], off = !!s.off[k], lim = s.lim[k];
+const cpu = z || off ? 0 : Math.min(d.max === 6.5 && lim > 8 ? 6.5 : d.cpu, lim);
+sum += cpu;
+return { cpu: f(cpu), mem: f(off ? 0 : Math.min(d.mem, s.mlim[k])) + ' ГБ', lim, limT: cores(lim), mlim: s.mlim[k], mlimT: s.mlim[k] + ' ГБ',
+sc: off ? 0.03 : 0.42 + lim / 12 * 0.95, dur: Math.round(64 - cpu * 9) + 's', play: z || off ? 'paused' : 'running', flt: z || off ? 'grayscale(0.92)' : 'grayscale(0)', op: off ? 0.5 : z ? 0.7 : 1,
+status: off ? 'зупинено' : z ? 'на паузі' : d.cpu >= lim ? 'уперся в ліміт процесора' : d.text,
+setLim: (e) => this.setState({ lim: { ...s.lim, [k]: Number(e.target.value) } }), setMlim: (e) => this.setState({ mlim: { ...s.mlim, [k]: Number(e.target.value) } }),
+tT: z ? 'Продовжити' : 'Пауза', toggle: () => this.setState({ paused: { ...s.paused, [k]: !z } }),
+sT: off ? 'Запустити' : 'Зупинити', stop: () => this.setState({ off: { ...s.off, [k]: !off }, paused: { ...s.paused, [k]: false } }) };
+};
+const a = mk('a'), b = mk('b'), c = mk('c');
+return { a, b, c, sum: f(sum) };
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+#!/bin/bash
+
+set -ouex pipefail
+
+cp -avf /ctx/system_files/. /
+
+PACKAGES=(
+    # Робочий стіл
+    niri
+    alacritty
+    xdg-desktop-portal-gnome
+    xdg-desktop-portal-gtk
+    gnome-keyring
+    gnome-keyring-pam
+    mesa-dri-drivers
+    google-noto-sans-fonts
+
+    # Вхід у систему
+    greetd
+    tuigreet
+
+    # Wi-Fi, Bluetooth, звук, яскравість, батарея
+    NetworkManager-wifi
+    bluez
+    pipewire
+    pipewire-pulseaudio
+    wireplumber
+    brightnessctl
+    upower
+
+    # Контейнери й застосунки
+    podman
+    flatpak
+
+    # Прошивки. Слабкі залежності вимкнено, тому кожна вказана явно
+    linux-firmware
+    amd-gpu-firmware
+    amd-ucode-firmware
+    intel-gpu-firmware
+    intel-audio-firmware
+    cirrus-audio-firmware
+    iwlwifi-dvm-firmware
+    iwlwifi-mvm-firmware
+    atheros-firmware
+    brcmfmac-firmware
+    mt7xxx-firmware
+    realtek-firmware
+
+    # З власних репозиторіїв
+    google-chrome-stable
+    claude-code
+)
+
+# Без слабких залежностей: інакше niri принесе waybar, fuzzel і swaylock
+dnf5 install -y \
+    --setopt=install_weak_deps=False \
+    --enablerepo=google-chrome \
+    --enablerepo=claude-code \
+    "${PACKAGES[@]}"
+
+# Пакет Chrome додає власне оновлення, а база доступна тільки для читання
+rm -f /etc/cron.daily/google-chrome
+sed -i 's/^enabled=1/enabled=0/' /etc/yum.repos.d/google-chrome.repo
+
+systemctl enable greetd.service bluetooth.service
+systemctl set-default graphical.target
+
+# Оновлення запускає користувач: таймер бази сам перезавантажив би ноутбук
+systemctl mask bootc-fetch-apply-updates.timer
+
+# Зупинити збірку, якщо немає головного
+niri validate --config /etc/niri/config.kdl
+test -x /opt/google/chrome/chrome
+command -v claude tuigreet niri-session
