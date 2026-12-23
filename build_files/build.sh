@@ -75,7 +75,7 @@ dnf5 install -y \
 rm -f /etc/cron.daily/google-chrome
 sed -i 's/^enabled=1/enabled=0/' /etc/yum.repos.d/google-chrome.repo
 
-systemctl enable greetd.service bluetooth.service super-tap.service
+systemctl enable greetd.service bluetooth.service super-tap.service fluvia-apps.service
 systemctl --global enable fluvia-shell.service fluvia-idle.service
 chmod 0755 /usr/libexec/shell-request
 glib-compile-schemas /usr/share/glib-2.0/schemas
@@ -83,6 +83,9 @@ systemctl set-default graphical.target
 
 # Оновлення запускає користувач: таймер бази сам перезавантажив би ноутбук
 systemctl mask bootc-fetch-apply-updates.timer
+
+# Програми беремо лише з Flathub, другий репозиторій дав би дублікати
+systemctl disable flatpak-add-fedora-repos.service
 
 # Залишки збірки
 rm -rf /run/dnf /run/selinux-policy /var/lib/dnf

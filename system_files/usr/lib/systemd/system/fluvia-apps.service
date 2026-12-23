@@ -1,0 +1,23 @@
+[Unit]
+Description=Install default Flatpak applications
+# Мережа може з'явитися лише після входу користувача, тому пробуємо, доки не вийде
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+StateDirectory=fluvia-apps
+# Повторно запускаємо, тільки якщо в новому образі змінився список
+ExecCondition=/usr/bin/bash -c '! cmp -s /usr/share/flatpak/preinstall.d/apps.preinstall /var/lib/fluvia-apps/installed'
+# Без мережі flatpak preinstall відповідає «Nothing to do» і вдає успіх
+ExecStartPre=/usr/bin/curl --fail --silent --show-error --max-time 20 --output /dev/null https://dl.flathub.org/repo/flathub.flatpakrepo
+# Ті самі програми є і в репозиторії Fedora, а потрібні саме з Flathub
+ExecStartPre=-/usr/bin/flatpak remote-modify --system --disable fedora
+ExecStart=/usr/bin/flatpak preinstall --system --noninteractive -y
+ExecStartPost=/usr/bin/cp /usr/share/flatpak/preinstall.d/apps.preinstall /var/lib/fluvia-apps/installed
+Restart=on-failure
+RestartSec=60
+Nice=19
+IOSchedulingClass=idle
+
+[Install]
+WantedBy=graphical.target

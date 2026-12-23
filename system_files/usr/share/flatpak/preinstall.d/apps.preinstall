@@ -1,0 +1,10 @@
+# Ставиться при першому запуску. Те, що користувач видалив, назад не повертається
+
+[Flatpak Preinstall org.gnome.Loupe]
+Branch=stable
+
+[Flatpak Preinstall org.gnome.Papers]
+Branch=stable
+
+[Flatpak Preinstall org.telegram.desktop]
+Branch=stable
