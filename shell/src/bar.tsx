@@ -10,7 +10,8 @@ import Pango from "gi://Pango?version=1.0"
 import { createBinding, createComputed, For, onCleanup } from "ags"
 import { createPoll } from "ags/time"
 import { accounts, current } from "./accounts"
-import { formatDate, t } from "./i18n"
+import { agents } from "./agents"
+import { formatDate, number, t } from "./i18n"
 import * as niri from "./niri"
 import { toggle } from "./popup"
 import Taskbar from "./taskbar"
@@ -110,6 +111,31 @@ function Account() {
     )
 }
 
+/** Скільки агентів працює і скільки ядер вони разом займають */
+function Agents() {
+    const waits = agents((all) => all.some(({ state }) => state === "waiting"))
+
+    return (
+        <button
+            class={waits((value) => (value ? "agents-indicator waiting" : "agents-indicator"))}
+            visible={agents((all) => all.length > 0)}
+            tooltipText={t.agents}
+            onClicked={() => toggle("agents")}
+        >
+            <box spacing={6}>
+                <image iconName="system-run-symbolic" />
+                <label
+                    label={agents((all) => {
+                        const active = all.filter(({ state }) => state === "working" || state === "waiting")
+                        const load = all.reduce((sum, { cpu }) => sum + cpu, 0)
+                        return `${active.length} · ${number(load)}`
+                    })}
+                />
+            </box>
+        </button>
+    )
+}
+
 function Clock() {
     const now = () => GLib.DateTime.new_now_local().format("%H:%M")!
     const time = createPoll(now(), 1000, now)
@@ -149,6 +175,7 @@ export default function Bar({ monitor }: { monitor: Gdk.Monitor }) {
                     />
                 </box>
                 <box $type="end" class="pill status" valign={Gtk.Align.CENTER}>
+                    <Agents />
                     <Layout />
                     <button tooltipText={t.quick} onClicked={() => toggle("quick")}>
                         <box spacing={18}>

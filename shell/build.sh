@@ -44,6 +44,9 @@ bundle() {
 
 bundle app.tsx /out/usr/bin/fluvia-shell
 bundle lock.tsx /out/usr/libexec/lock-screen
+# Служба агентів вікон не має, тому GTK їй не потрібен
+bundle agents-service.ts /out/usr/libexec/agents
+sed -i '/^LD_PRELOAD=/s/^LD_PRELOAD="[^"]*" *//' /out/usr/libexec/agents
 
 gcc -O2 -Wall -Wextra -Werror -D_FORTIFY_SOURCE=3 -D_GNU_SOURCE -o /out/usr/libexec/super-tap "$(dirname "$0")/super-tap.c"
 

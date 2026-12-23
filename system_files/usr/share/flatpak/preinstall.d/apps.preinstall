@@ -8,3 +8,6 @@ Branch=stable
 
 [Flatpak Preinstall org.telegram.desktop]
 Branch=stable
+
+[Flatpak Preinstall com.jetbrains.PhpStorm]
+Branch=stable

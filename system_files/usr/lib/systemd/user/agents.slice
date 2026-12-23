@@ -1,0 +1,8 @@
+[Unit]
+Description=All agents together
+
+[Slice]
+# Точну стелю для процесора служба агентів рахує за кількістю ядер
+CPUWeight=20
+IOWeight=20
+MemoryMax=70%

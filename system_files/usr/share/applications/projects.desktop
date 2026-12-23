@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Projects
+Name[uk]=Проєкти
+Comment=Start, stop and create projects
+Comment[uk]=Запустити, зупинити або створити проєкт
+Keywords=container;laravel;wordpress;drupal;проєкти;контейнери;
+Exec=/usr/libexec/shell-request projects
+Icon=folder
+Categories=Development;

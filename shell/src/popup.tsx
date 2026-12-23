@@ -5,7 +5,7 @@ import Graphene from "gi://Graphene?version=1.0"
 import Gtk from "gi://Gtk?version=4.0"
 import { createState } from "ags"
 
-export type PopupName = "launcher" | "quick" | "session" | "accounts"
+export type PopupName = "launcher" | "quick" | "session" | "accounts" | "projects" | "agents"
 
 const [opened, setOpened] = createState<PopupName | null>(null)
 

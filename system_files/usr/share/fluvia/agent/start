@@ -1,0 +1,10 @@
+#!/bin/bash
+# Токен лежить лише в пам'яті: у параметрах контейнера його було б видно на диску
+CLAUDE_CODE_OAUTH_TOKEN=$(</run/token)
+export CLAUDE_CODE_OAUTH_TOKEN DISABLE_AUTOUPDATER=1
+
+# Перший запуск у цьому проєкті: без запитань про тему й довіру до теки
+[ -f ~/.claude.json ] ||
+    echo '{"hasCompletedOnboarding": true, "projects": {"/work": {"hasTrustDialogAccepted": true}}}' >~/.claude.json
+
+exec claude --settings /etc/agent/settings.json --permission-mode acceptEdits -- "$@"

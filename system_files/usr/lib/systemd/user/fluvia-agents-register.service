@@ -1,0 +1,10 @@
+[Unit]
+Description=Connects the system connector to Claude Code once
+ConditionPathExists=!%E/fluvia/agents.json
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/agents register
+
+[Install]
+WantedBy=graphical-session.target

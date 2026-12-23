@@ -1,0 +1,10 @@
+[Unit]
+Description=Agents service
+PartOf=graphical-session.target
+
+[Service]
+Type=dbus
+BusName=io.fluvia.Agents
+ExecStart=/usr/libexec/agents
+Restart=on-failure
+Slice=session.slice

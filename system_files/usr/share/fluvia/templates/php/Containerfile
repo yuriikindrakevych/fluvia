@@ -1,0 +1,21 @@
+# PHP, Composer і Node.js з готових пакетів Alpine: нічого не компілюється, тому збірка швидка.
+# Composer в Alpine прив'язаний до PHP 8.4, тому запускаємо його потрібною версією самі
+FROM docker.io/library/alpine:3.23
+
+RUN apk add --no-cache bash caddy composer curl git mariadb-client nodejs npm php85 php85-fpm \
+    php85-bcmath php85-ctype php85-curl php85-dom php85-exif php85-fileinfo php85-gd php85-iconv \
+    php85-intl php85-mbstring php85-mysqli php85-openssl php85-pcntl php85-pdo_mysql \
+    php85-pdo_sqlite php85-phar php85-posix php85-session php85-simplexml php85-sodium php85-tokenizer \
+    php85-xml php85-xmlreader php85-xmlwriter php85-zip \
+    && ln -sf php85 /usr/bin/php \
+    && printf '#!/bin/sh\nexec php /usr/bin/composer.phar "$@"\n' >/usr/local/bin/composer \
+    && chmod 755 /usr/local/bin/composer \
+    && printf 'memory_limit=512M\nupload_max_filesize=64M\npost_max_size=64M\n' >/etc/php85/conf.d/99-project.ini \
+    && printf '[www]\nuser=root\ngroup=root\nclear_env=no\npm=ondemand\npm.max_children=6\ncatch_workers_output=yes\n' >/etc/php85/php-fpm.d/zz-project.conf
+
+COPY Caddyfile /etc/caddy/Caddyfile
+WORKDIR /app
+ENV DOCROOT= COMPOSER_ALLOW_SUPERUSER=1
+
+# root тут є звичайним користувачем ноутбука, тому файли проєкту лишаються його власністю
+CMD ["sh", "-c", "php-fpm85 -R -D && exec caddy run --config /etc/caddy/Caddyfile"]

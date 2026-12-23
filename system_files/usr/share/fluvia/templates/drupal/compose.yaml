@@ -1,0 +1,38 @@
+# Середовище проєкту. Запуск: project start назва або podman compose up
+services:
+  web:
+    build: .container
+    environment:
+      COMPOSE_PROJECT_NAME: ${COMPOSE_PROJECT_NAME}
+      DOCROOT: "web"
+    volumes:
+      - .:/app:z
+    depends_on:
+      - db
+    networks:
+      default:
+      # Через цю мережу проєкт відкривається за адресою http://назва.localhost
+      web:
+        aliases:
+          - ${COMPOSE_PROJECT_NAME}
+
+  db:
+    image: docker.io/library/mariadb:11.8
+    command: --innodb-buffer-pool-size=64M --performance-schema=OFF
+    # База доступна лише всередині цього проєкту
+    environment:
+      MARIADB_DATABASE: app
+      MARIADB_USER: app
+      MARIADB_PASSWORD: app
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    volumes:
+      - db:/var/lib/mysql
+
+volumes:
+  db:
+
+networks:
+  default:
+  web:
+    name: web
+    external: true

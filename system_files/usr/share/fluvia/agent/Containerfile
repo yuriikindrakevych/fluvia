@@ -1,0 +1,12 @@
+# Середовище агента. Claude Code монтується із системи, тому оновлюється разом із нею
+FROM quay.io/fedora/fedora-minimal:44
+
+RUN dnf5 install -y --setopt=install_weak_deps=False \
+    bash git-core jq ripgrep findutils procps-ng diffutils patch tar unzip \
+    nodejs nodejs-npm python3 composer \
+    php-cli php-bcmath php-gd php-intl php-mbstring php-mysqlnd php-pdo php-process php-xml php-pecl-zip \
+    && dnf5 clean all
+
+COPY start /usr/local/bin/start
+COPY settings.json /etc/agent/settings.json
+ENTRYPOINT ["/usr/local/bin/start"]

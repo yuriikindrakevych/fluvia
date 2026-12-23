@@ -1,0 +1,15 @@
+# Збірка оболонки в контейнері. Запуск: project start fluviaos, перевірки: project test fluviaos
+services:
+  shell:
+    build:
+      context: .
+      target: shell
+    init: true
+    command: sleep infinity
+    working_dir: /app
+    volumes:
+      - .:/app:z
+
+x-project:
+  service: shell
+  test: bash shell/check.sh

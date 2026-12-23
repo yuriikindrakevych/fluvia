@@ -1,11 +1,11 @@
 import Gdk from "gi://Gdk?version=4.0"
 import Gtk from "gi://Gtk?version=4.0"
 import { createComputed, createState, For } from "ags"
-import { accounts, add, current, email, switchTo } from "./accounts"
+import { accounts, add, current, email, switchTo, togglePinned } from "./accounts"
 import { t } from "./i18n"
 import Popup, { close } from "./popup"
 
-type Row = { key: string; name: string; detail: string; icon: string; run: () => void }
+type Row = { key: string; name: string; detail: string; icon: string; pinned?: boolean; run: () => void }
 
 export default function AccountSwitcher() {
     const [rows, setRows] = createState<Row[]>([])
@@ -17,7 +17,8 @@ export default function AccountSwitcher() {
         const query = name.toLowerCase()
         const all = accounts.peek()
         const found = all
-            .map(({ id, name }) => ({
+            .map(({ id, name, pinned }) => ({
+                pinned: Boolean(pinned),
                 key: id,
                 name,
                 detail: email(id),
@@ -81,17 +82,34 @@ export default function AccountSwitcher() {
                 </entry>
                 <For each={rows}>
                     {(row, index) => (
-                        <button
-                            class={createComputed(() => (index() === selected() ? "row selected" : "row"))}
-                            focusable={false}
-                            onClicked={() => choose(row)}
+                        <box
+                            class={createComputed(() =>
+                                index() === selected() ? "row split selected" : "row split",
+                            )}
+                            spacing={4}
                         >
-                            <box spacing={14}>
-                                <image iconName={row.icon} pixelSize={18} />
-                                <label label={row.name} />
-                                <label class="soft" hexpand xalign={1} label={row.detail} />
-                            </box>
-                        </button>
+                            <button class="main" hexpand focusable={false} onClicked={() => choose(row)}>
+                                <box spacing={14}>
+                                    <image iconName={row.icon} pixelSize={18} />
+                                    <label label={row.name} />
+                                    <label class="soft" hexpand xalign={1} label={row.detail} />
+                                </box>
+                            </button>
+                            {row.pinned !== undefined && (
+                                <button
+                                    class={row.pinned ? "round active" : "round"}
+                                    focusable={false}
+                                    valign={Gtk.Align.CENTER}
+                                    tooltipText={t.alwaysActive}
+                                    onClicked={() => {
+                                        togglePinned(row.key)
+                                        search(entry.text)
+                                    }}
+                                >
+                                    <image iconName="view-pin-symbolic" />
+                                </button>
+                            )}
+                        </box>
                     )}
                 </For>
             </box>

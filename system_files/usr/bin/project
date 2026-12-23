@@ -1,0 +1,222 @@
+#!/usr/bin/python3
+"""Проєкти в ~/Projects: кожен живе у своїх контейнерах, описаних у compose.yaml
+
+project list [--json]          усі проєкти та їхній стан
+project start|stop НАЗВА       підняти або зупинити середовище
+project test НАЗВА             прогнати тести проєкту
+project shell НАЗВА            термінал у контейнері проєкту
+project new ШАБЛОН НАЗВА       новий проєкт: laravel, drupal, wordpress, node
+project clone АДРЕСА [НАЗВА]   завантажити проєкт із git
+"""
+
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path.home() / "Projects"
+TEMPLATES = Path("/usr/share/fluvia/templates")
+COMPOSE_FILES = ("compose.yaml", "compose.yml", "docker-compose.yaml", "docker-compose.yml")
+LABEL = "com.docker.compose.project"
+PROXY = "projects-proxy"
+# http://назва.localhost веде до контейнера з таким іменем у мережі web
+PROXY_CONFIG = """
+{
+    admin off
+    auto_https off
+    persist_config off
+}
+http://*.localhost {
+    reverse_proxy {labels.1}:80
+}
+"""
+
+
+def fail(message):
+    sys.exit(f"project: {message}")
+
+
+def slug(name):
+    """Назва, яка годиться і для контейнерів, і для адреси сайту"""
+    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+
+
+def podman(*args, **options):
+    return subprocess.run(["podman", *args], check=True, text=True, **options)
+
+
+def compose_file(path):
+    return next((path / name for name in COMPOSE_FILES if (path / name).is_file()), None)
+
+
+def find(name):
+    for path in ROOT.iterdir() if ROOT.is_dir() else ():
+        if path.is_dir() and name in (path.name, slug(path.name)):
+            if not compose_file(path):
+                fail(f"{path} has no compose.yaml")
+            return path
+    fail(f"no project {name} in {ROOT}")
+
+
+def compose(path, *args, **options):
+    name = slug(path.name)
+    env = os.environ | {"COMPOSE_PROJECT_NAME": name, "PODMAN_COMPOSE_WARNING_LOGS": "false"}
+    return podman("compose", "-p", name, *args, cwd=path, env=env, **options)
+
+
+def containers():
+    """Запущені контейнери за проєктами"""
+    output = podman("ps", "--format", "json", "--filter", f"label={LABEL}", stdout=subprocess.PIPE).stdout
+    running = {}
+    for container in json.loads(output or "[]"):
+        running.setdefault(container["Labels"][LABEL], []).append(container)
+    return running
+
+
+def address(name, running):
+    if any("web" in (container.get("Networks") or []) for container in running):
+        return f"http://{name}.localhost/"
+    ports = [port for container in running for port in container.get("Ports") or []]
+    http = [port for port in ports if port["container_port"] in (80, 3000, 5173, 8000, 8080)]
+    return f"http://localhost:{http[0]['host_port']}/" if http else None
+
+
+def projects():
+    running = containers()
+    result = []
+    for path in sorted(ROOT.iterdir() if ROOT.is_dir() else (), key=lambda path: path.name.lower()):
+        name = slug(path.name)
+        if not path.is_dir() or path.name.startswith(".") or not name:
+            continue
+        own = running.get(name, [])
+        result.append(
+            {
+                "name": name,
+                "path": str(path),
+                "ready": compose_file(path) is not None,
+                "running": bool(own),
+                "url": address(name, own),
+            }
+        )
+    return result
+
+
+def start_proxy():
+    podman("network", "create", "--ignore", "web", stdout=subprocess.DEVNULL)
+    state = subprocess.run(["podman", "container", "exists", PROXY]).returncode
+    if state == 0:
+        podman("start", PROXY, stdout=subprocess.DEVNULL)
+        return
+    podman(
+        *("run", "--detach", "--name", PROXY, "--network", "web", "--publish", "127.0.0.1:80:80"),
+        *("--env", f"CONFIG={PROXY_CONFIG}", "docker.io/library/caddy:2-alpine"),
+        *("sh", "-c", 'printf %s "$CONFIG" >/tmp/config && exec caddy run --config /tmp/config --adapter caddyfile'),
+        stdout=subprocess.DEVNULL,
+    )
+
+
+def start(name):
+    path = find(name)
+    start_proxy()
+    compose(path, "up", "--detach", "--build")
+
+
+def stop(name):
+    compose(find(name), "down")
+    if not containers():
+        subprocess.run(["podman", "stop", "--ignore", "--time", "2", PROXY], stdout=subprocess.DEVNULL)
+
+
+def settings(path):
+    import yaml
+
+    return yaml.safe_load(compose_file(path).read_text()).get("x-project") or {}
+
+
+def test(name):
+    path = find(name)
+    options = settings(path)
+    command = options.get("test")
+    if not command:
+        fail(f"no x-project.test in {compose_file(path)}")
+    start_proxy()
+    compose(path, "run", "--rm", options.get("service", "web"), "sh", "-c", command)
+
+
+def shell(name):
+    path = find(name)
+    compose(path, "exec", settings(path).get("service", "web"), "sh", "-c", "command -v bash >/dev/null && exec bash || exec sh")
+
+
+def new(template, name):
+    source = TEMPLATES / template
+    if not (source / "compose.yaml").is_file():
+        fail(f"no template {template}")
+    if not slug(name):
+        fail("the name needs latin letters or digits")
+    path = ROOT / slug(name)
+    if path.exists():
+        fail(f"{path} already exists")
+
+    path.mkdir(parents=True)
+    try:
+        shutil.copyfile(source / "compose.yaml", path / "compose.yaml")
+        if ".container" in (path / "compose.yaml").read_text():
+            shutil.copytree(TEMPLATES / "php", path / ".container")
+        start_proxy()
+        compose(path, "build")
+        with open(source / "create.sh") as script:
+            compose(path, "run", "--rm", "-T", "web", "sh", "-s", stdin=script)
+        start(path.name)
+    except subprocess.CalledProcessError:
+        # Недороблений проєкт не запустився б, а його тека заважала б спробувати ще раз
+        subprocess.run(["podman", "compose", "-p", path.name, "down", "--volumes"], cwd=path)
+        shutil.rmtree(path)
+        raise
+
+
+def clone(url, name=None):
+    name = slug(name or re.sub(r"\.git/?$", "", url.rstrip("/")).rsplit("/", 1)[-1].rsplit(":", 1)[-1])
+    ROOT.mkdir(exist_ok=True)
+    # Питати пароль нема де, тому краще одразу помилка
+    env = os.environ | {"GIT_TERMINAL_PROMPT": "0"}
+    subprocess.run(["git", "clone", "--", url, str(ROOT / name)], check=True, env=env)
+
+
+def show(*flags):
+    if "--json" in flags:
+        print(json.dumps(projects(), ensure_ascii=False))
+        return
+    for project in projects():
+        state = project["url"] or "running" if project["running"] else "stopped" if project["ready"] else "no compose.yaml"
+        print(f"{project['name']:<24} {state}")
+
+
+COMMANDS = {
+    "list": (show, 0, 1),
+    "start": (start, 1, 1),
+    "stop": (stop, 1, 1),
+    "test": (test, 1, 1),
+    "shell": (shell, 1, 1),
+    "new": (new, 2, 2),
+    "clone": (clone, 1, 2),
+}
+
+
+def main():
+    command, *args = sys.argv[1:] or [""]
+    run, least, most = COMMANDS.get(command, (None, 0, 0))
+    if not run or not least <= len(args) <= most:
+        sys.exit(__doc__.strip())
+    try:
+        run(*args)
+    except subprocess.CalledProcessError as error:
+        sys.exit(error.returncode)
+    except KeyboardInterrupt:
+        sys.exit(130)
+
+
+main()

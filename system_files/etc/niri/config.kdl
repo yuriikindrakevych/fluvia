@@ -1,6 +1,6 @@
 // Системні налаштування niri. ~/.config/niri/config.kdl має перевагу над цим файлом.
 // Сама клавіша Super відкриває рядок запиту: її розпізнає служба super-tap, а не niri.
-// Super+D те саме, Super+N швидкі налаштування, Super+A акаунти, Super+B браузер, Super+T термінал,
+// Super+D те саме, Super+N швидкі налаштування, Super+A акаунти, Super+P проєкти, Super+G агенти, Super+B браузер, Super+T термінал,
 // Super+Escape блокування, Super+Shift+E вимкнення, Super+Shift+/ список клавіш.
 
 input {
@@ -61,6 +61,8 @@ binds {
     Mod+D repeat=false hotkey-overlay-title="Рядок запиту (або сама Super)" { spawn "/usr/libexec/shell-request" "launcher"; }
     Mod+N repeat=false hotkey-overlay-title="Швидкі налаштування" { spawn "/usr/libexec/shell-request" "quick"; }
     Mod+A repeat=false hotkey-overlay-title="Акаунти" { spawn "/usr/libexec/shell-request" "accounts"; }
+    Mod+G repeat=false hotkey-overlay-title="Агенти" { spawn "/usr/libexec/shell-request" "agents"; }
+    Mod+P repeat=false hotkey-overlay-title="Проєкти" { spawn "/usr/libexec/shell-request" "projects"; }
     Mod+B repeat=false hotkey-overlay-title="Браузер" { spawn "/usr/libexec/shell-request" "browser"; }
     Mod+Escape repeat=false hotkey-overlay-title="Заблокувати екран" { spawn "systemctl" "--user" "start" "fluvia-lock.service"; }
     Mod+Shift+E repeat=false hotkey-overlay-title="Вийти, перезавантажити, вимкнути" { spawn "/usr/libexec/shell-request" "session"; }

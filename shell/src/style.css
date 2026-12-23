@@ -128,6 +128,74 @@
     background: var(--active);
 }
 
+.popup .row.split {
+    padding: 0 10px 0 0;
+}
+
+.popup .row.split .main {
+    padding: 10px 6px 10px 16px;
+    border-radius: 18px;
+}
+
+.popup .round.active {
+    background: var(--accent);
+    color: var(--on-accent);
+}
+
+.running {
+    color: var(--accent);
+}
+
+.popup .pill-button.primary {
+    background: var(--text);
+    color: var(--on-text);
+    font-weight: 600;
+}
+
+.heading {
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.agents {
+    padding: 22px;
+}
+
+.agent {
+    padding: 16px 20px;
+    border-radius: 24px;
+    background: var(--hover);
+}
+
+.popup .agent .name {
+    padding: 0;
+    font-size: 24px;
+    font-weight: 600;
+}
+
+.agent .state {
+    padding: 4px 12px;
+    border-radius: 14px;
+    background: var(--active);
+    font-size: 13px;
+}
+
+.agent .state.waiting,
+.agent .state.failed,
+.agents-indicator.waiting {
+    background: var(--accent);
+    color: var(--on-accent);
+}
+
+.agent .state.paused,
+.agent .state.finished {
+    color: var(--text-soft);
+}
+
+.mono {
+    font-family: monospace;
+}
+
 .launcher {
     margin-bottom: 24px;
 }
@@ -211,18 +279,21 @@
     background: var(--hover);
 }
 
-.slider scale {
+.slider scale,
+.agent scale {
     padding: 0 8px;
 }
 
-.slider trough {
+.slider trough,
+.agent trough {
     min-height: 6px;
     border: none;
     border-radius: 3px;
     background: var(--active);
 }
 
-.slider highlight {
+.slider highlight,
+.agent highlight {
     min-width: 6px;
     min-height: 6px;
     margin: 0;
@@ -231,7 +302,8 @@
     background: var(--accent);
 }
 
-.slider slider {
+.slider slider,
+.agent slider {
     min-width: 18px;
     min-height: 18px;
     margin: -6px;

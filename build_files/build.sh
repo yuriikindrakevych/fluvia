@@ -43,6 +43,8 @@ PACKAGES=(
 
     # Контейнери й застосунки
     podman
+    podman-compose
+    git-core
     flatpak
     nautilus
 
@@ -86,8 +88,8 @@ sed -Ei 's#^Exec=(/usr/bin/)?nautilus #Exec=/usr/bin/env GDK_DISABLE=gl GSK_REND
 for file in "${nautilus_files[@]}"; do grep -q '^Exec=/usr/bin/env GDK_DISABLE=gl' "$file"; done
 
 systemctl enable greetd.service bluetooth.service super-tap.service fluvia-apps.service
-systemctl --global enable fluvia-shell.service fluvia-idle.service
-chmod 0755 /usr/libexec/shell-request
+systemctl --global enable fluvia-shell.service fluvia-idle.service fluvia-agents-register.service podman.socket
+chmod 0755 /usr/libexec/shell-request /usr/bin/project /usr/share/fluvia/agent/start
 glib-compile-schemas /usr/share/glib-2.0/schemas
 systemctl set-default graphical.target
 
@@ -112,8 +114,11 @@ find /var -mindepth 1 \( -path /var/cache -o -path /var/log -o -path /var/tmp \)
 niri validate --config /etc/niri/config.kdl
 test -x /opt/google/chrome/chrome
 test -x /usr/libexec/lock-screen
+test -x /usr/libexec/agents
 test -f /etc/pam.d/astal-auth
 test -s /usr/share/icons/ribbons/cursors/default
-command -v claude tuigreet niri-session fluvia-shell
+command -v claude tuigreet niri-session fluvia-shell git podman-compose
+test -x /usr/bin/project
+python3 -c "import yaml"
 # Без цього модуля вікна оболонки не кріпляться до екрана, а запуск помилки не дає
 test -e "$(sed -n 's/^LD_PRELOAD="\([^"]*\)".*/\1/p' /usr/bin/fluvia-shell)"
