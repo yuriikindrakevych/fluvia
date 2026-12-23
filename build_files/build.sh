@@ -68,6 +68,17 @@ systemctl set-default graphical.target
 # Оновлення запускає користувач: таймер бази сам перезавантажив би ноутбук
 systemctl mask bootc-fetch-apply-updates.timer
 
+# Залишки збірки
+rm -rf /run/dnf /run/selinux-policy /var/lib/dnf
+
+# Оновлення не чіпає /var, тому теки пакетів описуємо в tmpfiles.d
+known=$(systemd-tmpfiles --cat-config | awk '$1 ~ /^[a-zA-Z]/ {print $2}')
+find /var -mindepth 1 \( -path /var/cache -o -path /var/log -o -path /var/tmp \) -prune \
+    -o -type d -printf 'd %p %#m %u %g - -\n' \
+    -o -type l -printf 'L %p - - - - %l\n' |
+    awk -v known="$known" 'BEGIN {split(known, k, "\n"); for (i in k) seen[k[i]]} !($2 in seen)' |
+    sort >/usr/lib/tmpfiles.d/fluvia-var.conf
+
 # Зупинити збірку, якщо немає головного
 niri validate --config /etc/niri/config.kdl
 test -x /opt/google/chrome/chrome
