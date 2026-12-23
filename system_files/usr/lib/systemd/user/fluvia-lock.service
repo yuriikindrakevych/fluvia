@@ -1,0 +1,22 @@
+[Unit]
+Description=Lock screen
+PartOf=graphical-session.target
+After=graphical-session.target
+Requisite=graphical-session.target
+StartLimitIntervalSec=30
+StartLimitBurst=3
+OnFailure=fluvia-lock-fallback.service
+
+[Service]
+# Служба готова, коли екран справді заблоковано: цього чекає засинання
+Type=notify
+NotifyAccess=all
+TimeoutStartSec=15
+Environment=GDK_DISABLE=gl GSK_RENDERER=cairo
+ExecStart=/usr/libexec/lock-screen
+# Після збою niri тримає екран закритим, а новий процес повертає поле для пароля
+Restart=on-failure
+# Запасний екран вмикається лише після останньої невдалої спроби
+RestartMode=direct
+RestartSec=200ms
+Slice=session.slice

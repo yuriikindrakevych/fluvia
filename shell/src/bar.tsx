@@ -13,6 +13,7 @@ import { accounts, current } from "./accounts"
 import { formatDate, t } from "./i18n"
 import * as niri from "./niri"
 import { toggle } from "./popup"
+import Taskbar from "./taskbar"
 
 function Workspaces({ output }: { output: string }) {
     const own = niri.workspaces((all) => all.filter((w) => w.output === output))
@@ -38,16 +39,13 @@ function Workspaces({ output }: { output: string }) {
 }
 
 function Layout() {
-    // niri віддає повні назви: "English (US)", "Ukrainian"
-    const short = (name = "") => (name.startsWith("Ukrainian") ? "UA" : name.slice(0, 2).toUpperCase())
-
     return (
         <button
             visible={niri.layouts((l) => l.names.length > 1)}
             tooltipText={t.layout}
             onClicked={() => niri.nextLayout()}
         >
-            <label label={niri.layouts((l) => short(l.names[l.current_idx]))} />
+            <label label={niri.layoutName} />
         </button>
     )
 }
@@ -141,6 +139,7 @@ export default function Bar({ monitor }: { monitor: Gdk.Monitor }) {
                 <box $type="start" class="pill">
                     <Workspaces output={monitor.connector!} />
                     <Account />
+                    <Taskbar output={monitor.connector!} />
                     <label
                         class="title"
                         visible={niri.title(Boolean)}

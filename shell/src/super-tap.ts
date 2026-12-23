@@ -20,7 +20,11 @@ async function listen(callback: () => void) {
     try {
         while ((await read()) > 0) {
             // Служба не знає про екран блокування, а відкривати щось під ним не треба
-            const locked = await execAsync(["pidof", "-q", "swaylock"]).then(
+            const locked = await execAsync([
+                "bash",
+                "-c",
+                "systemctl --user -q is-active fluvia-lock || pidof -q swaylock",
+            ]).then(
                 () => true,
                 () => false,
             )

@@ -56,7 +56,7 @@ binds {
     Mod+N repeat=false hotkey-overlay-title="Швидкі налаштування" { spawn "/usr/libexec/shell-request" "quick"; }
     Mod+A repeat=false hotkey-overlay-title="Акаунти" { spawn "/usr/libexec/shell-request" "accounts"; }
     Mod+B repeat=false hotkey-overlay-title="Браузер" { spawn "/usr/libexec/shell-request" "browser"; }
-    Mod+Escape repeat=false hotkey-overlay-title="Заблокувати екран" { spawn "swaylock" "-f"; }
+    Mod+Escape repeat=false hotkey-overlay-title="Заблокувати екран" { spawn "systemctl" "--user" "start" "fluvia-lock.service"; }
     Mod+Shift+E repeat=false hotkey-overlay-title="Вийти, перезавантажити, вимкнути" { spawn "/usr/libexec/shell-request" "session"; }
     Ctrl+Alt+Delete repeat=false { spawn "/usr/libexec/shell-request" "session"; }
     Mod+Shift+Slash { show-hotkey-overlay; }

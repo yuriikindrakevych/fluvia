@@ -19,7 +19,10 @@ export type Window = {
     focus_timestamp: { secs: number; nanos: number } | null
     title: string | null
     app_id: string | null
+    workspace_id: number | null
     is_focused: boolean
+    is_urgent: boolean
+    layout: { pos_in_scrolling_layout: [number, number] | null }
 }
 
 const [workspaces, setWorkspaces] = createState<Workspace[]>([])
@@ -29,12 +32,23 @@ const [layouts, setLayouts] = createState<{ names: string[]; current_idx: number
     current_idx: 0,
 })
 
-export { workspaces, title, layouts }
+const [windowList, setWindowList] = createState<Window[]>([])
+const [focused, setFocused] = createState<number | null>(null)
+
+export { workspaces, title, layouts, windowList, focused }
+
+/** niri віддає повні назви: "English (US)", "Ukrainian" */
+export const layoutName = layouts(({ names, current_idx }) => {
+    const name = names[current_idx] ?? ""
+    return name.startsWith("Ukrainian") ? "UA" : name.slice(0, 2).toUpperCase()
+})
 
 export const windows = new Map<number, Window>()
 let focusedId: number | null = null
 
-function updateTitle() {
+function update() {
+    setWindowList([...windows.values()])
+    setFocused(focusedId)
     const window = focusedId === null ? undefined : windows.get(focusedId)
     setTitle(window?.title ?? "")
 }
@@ -62,29 +76,43 @@ const handlers: Record<string, (event: any) => void> = {
         windows.clear()
         for (const window of e.windows) windows.set(window.id, window)
         focusedId = e.windows.find((w) => w.is_focused)?.id ?? null
-        updateTitle()
+        update()
     },
 
     WindowOpenedOrChanged: (e: { window: Window }) => {
         windows.set(e.window.id, e.window)
         if (e.window.is_focused) focusedId = e.window.id
-        updateTitle()
+        update()
     },
 
     WindowClosed: (e: { id: number }) => {
         windows.delete(e.id)
         if (focusedId === e.id) focusedId = null
-        updateTitle()
+        update()
     },
 
     WindowFocusChanged: (e: { id: number | null }) => {
         focusedId = e.id
-        updateTitle()
+        update()
     },
 
     WindowFocusTimestampChanged: (e: { id: number; focus_timestamp: Window["focus_timestamp"] }) => {
         const window = windows.get(e.id)
         if (window) window.focus_timestamp = e.focus_timestamp
+    },
+
+    WindowUrgencyChanged: (e: { id: number; urgent: boolean }) => {
+        const window = windows.get(e.id)
+        if (window) windows.set(e.id, { ...window, is_urgent: e.urgent })
+        update()
+    },
+
+    WindowLayoutsChanged: (e: { changes: [number, Window["layout"]][] }) => {
+        for (const [id, layout] of e.changes) {
+            const window = windows.get(id)
+            if (window) windows.set(id, { ...window, layout })
+        }
+        update()
     },
 
     // Без цього після закриття останнього вікна новий простір вважався б зайнятим
@@ -165,6 +193,8 @@ export const focusWorkspace = (id: number) =>
     action({ FocusWorkspace: { reference: { Id: id } } })
 
 export const focusWindow = (id: number) => action({ FocusWindow: { id } })
+
+export const closeWindow = (id: number) => action({ CloseWindow: { id } })
 
 // Програми запускає niri: інакше перезапуск оболонки закривав би їх разом із нею
 export const spawn = (...command: string[]) => action({ Spawn: { command } })

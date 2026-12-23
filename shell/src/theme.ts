@@ -16,7 +16,10 @@ export function applyTheme(name: Theme) {
     setTheme(name)
     if (settings.theme !== name) change({ theme: name })
     app.apply_css((name === "light" ? light : dark) + style, true)
-    Gtk.Settings.get_default()!.gtkApplicationPreferDarkTheme = name === "dark"
+    const gtk = Gtk.Settings.get_default()!
+    gtk.gtkApplicationPreferDarkTheme = name === "dark"
+    // Плавне блимання курсора в полі постійно перемальовує екран і займає ціле ядро
+    gtk.gtkCursorBlink = false
     // Цю настройку читають браузер та інші програми
     Gio.Settings.new("org.gnome.desktop.interface").set_string("color-scheme", `prefer-${name}`)
 }

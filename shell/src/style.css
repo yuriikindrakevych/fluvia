@@ -263,3 +263,62 @@
 .actions {
     margin-top: 8px;
 }
+
+.taskbar button {
+    padding: 0 7px;
+}
+
+.taskbar button.active {
+    background: var(--active);
+}
+
+.taskbar button.urgent {
+    background: var(--accent);
+}
+
+.lock .card {
+    padding: 34px 38px 28px;
+}
+
+.lock .time {
+    font-size: 68px;
+    font-feature-settings: "tnum";
+}
+
+.lock .unlock {
+    margin-top: 26px;
+    padding: 6px;
+    border-radius: 28px;
+    background: var(--hover);
+}
+
+.lock .unlock entry {
+    min-height: 44px;
+    padding: 0 14px;
+    border: none;
+    outline: none;
+    background: none;
+    box-shadow: none;
+    color: var(--text);
+    font-size: 17px;
+}
+
+.lock .unlock .round {
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: 22px;
+}
+
+.lock .unlock .go {
+    background: var(--active);
+}
+
+.lock .hint {
+    margin-top: 14px;
+    color: var(--text-soft);
+}
+
+.lock .hint.wrong {
+    color: var(--accent);
+    font-weight: 600;
+}

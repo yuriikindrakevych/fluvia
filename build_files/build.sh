@@ -111,6 +111,8 @@ find /var -mindepth 1 \( -path /var/cache -o -path /var/log -o -path /var/tmp \)
 # Зупинити збірку, якщо немає головного
 niri validate --config /etc/niri/config.kdl
 test -x /opt/google/chrome/chrome
+test -x /usr/libexec/lock-screen
+test -f /etc/pam.d/astal-auth
 command -v claude tuigreet niri-session fluvia-shell
 # Без цього модуля вікна оболонки не кріпляться до екрана, а запуск помилки не дає
 test -e "$(sed -n 's/^LD_PRELOAD="\([^"]*\)".*/\1/p' /usr/bin/fluvia-shell)"

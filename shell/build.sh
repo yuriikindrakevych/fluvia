@@ -15,7 +15,7 @@ fetch() {
 fetch astal /tmp/astal "$ASTAL_COMMIT"
 fetch ags /tmp/ags "$AGS_COMMIT"
 
-for lib in astal/io astal/gtk4 apps battery bluetooth network notifd wireplumber; do
+for lib in astal/io astal/gtk4 apps auth battery bluetooth network notifd wireplumber; do
     build="/tmp/build/$lib"
     options=()
     case $lib in apps | notifd) options=(-Dcli=false) ;; esac
@@ -28,15 +28,22 @@ npm ci --prefix /tmp/ags --omit=dev --ignore-scripts
 meson setup /tmp/build/ags /tmp/ags --prefix=/usr
 meson install -C /tmp/build/ags
 
-install -d /out/usr/{bin,libexec} /out/usr/lib64/girepository-1.0 /out/usr/share/{glib-2.0/schemas,backgrounds/ribbons}
+install -d /out/etc/pam.d /out/usr/{bin,libexec} /out/usr/lib64/girepository-1.0 /out/usr/share/{glib-2.0/schemas,backgrounds/ribbons}
 cp -a /tmp/stage/usr/lib64/lib*.so.* /out/usr/lib64/
 cp -a /tmp/stage/usr/lib64/girepository-1.0/*.typelib /out/usr/lib64/girepository-1.0/
 cp -a /tmp/stage/usr/share/glib-2.0/schemas/*.xml /out/usr/share/glib-2.0/schemas/
-ags bundle "$(dirname "$0")/src/app.tsx" /out/usr/bin/fluvia-shell --gtk 4
-# Файл .so без номера є лише в пакеті -devel, а в образі його немає
-sed -i 's|libgtk4-layer-shell\.so"|libgtk4-layer-shell.so.0"|' /out/usr/bin/fluvia-shell
-grep -q '^LD_PRELOAD="/usr/lib64/libgtk4-layer-shell\.so\.0"' /out/usr/bin/fluvia-shell
-chmod 0755 /out/usr/bin/fluvia-shell
+cp /tmp/stage/etc/pam.d/astal-auth /out/etc/pam.d/
+
+bundle() {
+    ags bundle "$(dirname "$0")/src/$1" "$2" --gtk 4
+    # Файл .so без номера є лише в пакеті -devel, а в образі його немає
+    sed -i 's|libgtk4-layer-shell\.so"|libgtk4-layer-shell.so.0"|' "$2"
+    grep -q '^LD_PRELOAD="/usr/lib64/libgtk4-layer-shell\.so\.0"' "$2"
+    chmod 0755 "$2"
+}
+
+bundle app.tsx /out/usr/bin/fluvia-shell
+bundle lock.tsx /out/usr/libexec/lock-screen
 
 gcc -O2 -Wall -Wextra -Werror -D_FORTIFY_SOURCE=3 -D_GNU_SOURCE -o /out/usr/libexec/super-tap "$(dirname "$0")/super-tap.c"
 

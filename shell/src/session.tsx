@@ -4,9 +4,12 @@ import { t } from "./i18n"
 import * as niri from "./niri"
 import Popup, { close } from "./popup"
 
-const systemctl = (verb: string) => () => execAsync(["systemctl", verb]).catch(console.error)
+const systemctl =
+    (...command: string[]) =>
+    () =>
+        execAsync(["systemctl", ...command]).catch(console.error)
 
-export const lock = () => niri.spawn("swaylock", "-f")
+export const lock = systemctl("--user", "start", "fluvia-lock.service")
 
 const actions = [
     { label: t.lock, icon: "system-lock-screen-symbolic", run: lock },

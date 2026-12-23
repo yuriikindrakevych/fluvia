@@ -1,0 +1,7 @@
+[Unit]
+Description=Fallback lock screen
+PartOf=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/swaylock
+Slice=session.slice

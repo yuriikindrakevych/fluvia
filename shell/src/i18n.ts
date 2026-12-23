@@ -50,6 +50,12 @@ const en = {
     clear: "Clear",
     close: "Close",
 
+    enterPassword: "Enter password",
+    unlockHint: "The same password you use to sign in",
+    checking: "Checking…",
+    tryAgain: "Wrong password, try again",
+    capsLock: "Caps Lock is on",
+
     accounts: "Accounts",
     findAccount: "Find or add an account",
     mainAccount: "Main",
@@ -105,6 +111,12 @@ const uk: typeof en = {
     noNotifications: "Сповіщень немає",
     clear: "Очистити",
     close: "Закрити",
+
+    enterPassword: "Введіть пароль",
+    unlockHint: "Той самий, що й для входу в систему",
+    checking: "Перевіряю…",
+    tryAgain: "Неправильний пароль, спробуйте ще раз",
+    capsLock: "Увімкнено Caps Lock",
 
     accounts: "Акаунти",
     findAccount: "Знайти або додати акаунт",

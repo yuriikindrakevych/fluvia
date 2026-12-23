@@ -6,12 +6,10 @@ Requisite=graphical-session.target
 
 [Service]
 ExecStart=/usr/bin/swayidle -w \
-    timeout 600 "swaylock -f" \
+    timeout 600 "systemctl --user start fluvia-lock.service" \
     timeout 660 "niri msg action power-off-monitors" \
-    before-sleep "swaylock -f"
+    before-sleep "systemctl --user start fluvia-lock.service"
 Restart=on-failure
-# Перезапуск служби не має знімати екран блокування
-KillMode=process
 
 [Install]
 WantedBy=graphical-session.target
