@@ -1,0 +1,3 @@
+# Кнопки «Розгорнути» і «Закрити» у вікнах. «Згорнути» niri не підтримує
+[org.gnome.desktop.wm.preferences]
+button-layout=':maximize,close'

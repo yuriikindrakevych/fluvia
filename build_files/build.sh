@@ -44,6 +44,7 @@ PACKAGES=(
     # Контейнери й застосунки
     podman
     flatpak
+    nautilus
 
     # Прошивки. Слабкі залежності вимкнено, тому кожна вказана явно
     linux-firmware
@@ -74,6 +75,15 @@ dnf5 install -y \
 # Пакет Chrome додає власне оновлення, а база доступна тільки для читання
 rm -f /etc/cron.daily/google-chrome
 sed -i 's/^enabled=1/enabled=0/' /etc/yum.repos.d/google-chrome.repo
+
+# Без libGLESv2 Nautilus падає, тому його, як і оболонку, малює процесор
+nautilus_files=(
+    /usr/share/applications/org.gnome.Nautilus.desktop
+    /usr/share/dbus-1/services/org.gnome.Nautilus.service
+    /usr/share/dbus-1/services/org.freedesktop.FileManager1.service
+)
+sed -Ei 's#^Exec=(/usr/bin/)?nautilus #Exec=/usr/bin/env GDK_DISABLE=gl GSK_RENDERER=cairo /usr/bin/nautilus #' "${nautilus_files[@]}"
+for file in "${nautilus_files[@]}"; do grep -q '^Exec=/usr/bin/env GDK_DISABLE=gl' "$file"; done
 
 systemctl enable greetd.service bluetooth.service super-tap.service fluvia-apps.service
 systemctl --global enable fluvia-shell.service fluvia-idle.service

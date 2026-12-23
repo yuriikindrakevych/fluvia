@@ -40,6 +40,11 @@ layout {
 
 prefer-no-csd
 
+// Нове вікно займає весь екран під панеллю. Super+M повертає пів екрана, Super+R змінює ширину
+window-rule {
+    open-maximized-to-edges true
+}
+
 hotkey-overlay {
     skip-at-startup
 }

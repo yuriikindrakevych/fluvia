@@ -1,5 +1,6 @@
 [Default Applications]
 text/html=browser.desktop
+inode/directory=org.gnome.Nautilus.desktop
 x-scheme-handler/http=browser.desktop
 x-scheme-handler/https=browser.desktop
 application/pdf=org.gnome.Papers.desktop
