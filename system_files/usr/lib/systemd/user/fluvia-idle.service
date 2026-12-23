@@ -1,0 +1,17 @@
+[Unit]
+Description=Screen lock on idle and before sleep
+PartOf=graphical-session.target
+After=graphical-session.target
+Requisite=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/swayidle -w \
+    timeout 600 "swaylock -f" \
+    timeout 660 "niri msg action power-off-monitors" \
+    before-sleep "swaylock -f"
+Restart=on-failure
+# Перезапуск служби не має знімати екран блокування
+KillMode=process
+
+[Install]
+WantedBy=graphical-session.target

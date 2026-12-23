@@ -1,15 +1,5 @@
-/* Спрощений режим: замість розмиття щільніша заливка */
-:root {
-    --glass: rgba(26, 29, 39, 0.88);
-    --glow: rgba(255, 255, 255, 0.07);
-    --hover: rgba(255, 255, 255, 0.10);
-    --active: rgba(255, 255, 255, 0.18);
-    --text: #F6F8FB;
-    --text-soft: #D5DAE3;
-    --accent: #FF5B45;
-}
-
-.bar {
+.bar,
+.popup {
     background: none;
     color: var(--text-soft);
     /* Так Geologica з макета названа всередині файлу */
@@ -57,7 +47,11 @@
 
 .workspaces button.urgent {
     background: var(--accent);
-    color: #1A0503;
+    color: var(--on-accent);
+}
+
+.account {
+    background: var(--hover);
 }
 
 .title {
@@ -65,17 +59,207 @@
 }
 
 .status {
-    padding: 0 18px 0 10px;
+    padding: 0 6px;
 }
 
-.status > box,
-.status > image,
-.status > label {
-    margin: 0 9px;
+.status > button {
+    padding: 0 12px;
 }
 
 .clock {
-    margin-right: 0;
     color: var(--text);
     font-feature-settings: "tnum";
+}
+
+/* Спливні вікна. Рамок і ліній тут немає навмисно */
+.popup button,
+.popup entry {
+    min-width: 0;
+    min-height: 0;
+    border: none;
+    outline: none;
+    background: none;
+    box-shadow: none;
+    color: inherit;
+    font-weight: 400;
+}
+
+.card {
+    margin: 12px 16px;
+    padding: 18px;
+    border-radius: 28px;
+    background: var(--glass);
+    box-shadow: inset 0 30px 60px var(--glow), 0 8px 16px var(--shadow);
+    color: var(--text);
+}
+
+.soft {
+    color: var(--text-soft);
+}
+
+.small {
+    font-size: 13px;
+}
+
+.strong {
+    font-weight: 600;
+}
+
+.empty {
+    padding: 14px;
+    color: var(--text-soft);
+}
+
+.list {
+    padding: 10px;
+}
+
+.popup .row {
+    padding: 10px 16px;
+    border-radius: 18px;
+}
+
+.popup .row:hover,
+.popup .row:focus-visible {
+    background: var(--hover);
+}
+
+.popup .row.selected {
+    background: var(--active);
+}
+
+.launcher {
+    margin-bottom: 24px;
+}
+
+.popup .ask {
+    min-height: 68px;
+    margin: 0 16px;
+    padding: 0 28px;
+    border-radius: 34px;
+    background: var(--glass);
+    box-shadow: inset 0 30px 60px var(--glow), 0 8px 16px var(--shadow);
+    color: var(--text);
+    font-size: 19px;
+}
+
+.popup .field {
+    min-height: 44px;
+    margin: 4px 0 8px;
+    padding: 0 18px;
+    border-radius: 22px;
+    background: var(--hover);
+}
+
+.popup .round {
+    min-width: 32px;
+    min-height: 32px;
+    padding: 0;
+    border-radius: 16px;
+}
+
+.popup .pill-button {
+    min-height: 36px;
+    padding: 0 18px;
+    border-radius: 18px;
+    background: var(--hover);
+}
+
+.popup button.round:hover,
+.popup button.round:focus-visible,
+.popup .pill-button:hover,
+.popup .pill-button:focus-visible {
+    background: var(--active);
+}
+
+.session button {
+    min-width: 116px;
+    padding: 22px 8px;
+    border-radius: 20px;
+}
+
+.session button:hover,
+.session button:focus {
+    background: var(--active);
+}
+
+.tile {
+    border-radius: 20px;
+    background: var(--hover);
+}
+
+.tile.active {
+    background: var(--active);
+}
+
+.tile:disabled {
+    opacity: 0.55;
+}
+
+.tile button {
+    min-height: 56px;
+    padding: 0 14px;
+    border-radius: 20px;
+}
+
+.tile button.more {
+    padding: 0 10px;
+}
+
+.tile button:hover,
+.tile button:focus-visible {
+    background: var(--hover);
+}
+
+.slider scale {
+    padding: 0 8px;
+}
+
+.slider trough {
+    min-height: 6px;
+    border: none;
+    border-radius: 3px;
+    background: var(--active);
+}
+
+.slider highlight {
+    min-width: 6px;
+    min-height: 6px;
+    margin: 0;
+    border: none;
+    border-radius: 3px;
+    background: var(--accent);
+}
+
+.slider slider {
+    min-width: 18px;
+    min-height: 18px;
+    margin: -6px;
+    border: none;
+    border-radius: 9px;
+    background: var(--text);
+    box-shadow: none;
+}
+
+.heading {
+    min-height: 40px;
+    margin-bottom: 6px;
+}
+
+.inset {
+    padding: 8px 14px 12px;
+    border-radius: 18px;
+    background: var(--hover);
+}
+
+.notifications .card {
+    margin: 0 16px;
+}
+
+.notifications {
+    margin: 12px 0;
+}
+
+.actions {
+    margin-top: 8px;
 }

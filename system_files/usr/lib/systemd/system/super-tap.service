@@ -1,0 +1,33 @@
+[Unit]
+Description=Super key tap detector
+
+[Service]
+ExecStart=/usr/libexec/super-tap
+Restart=on-failure
+RestartSec=5
+DynamicUser=yes
+SupplementaryGroups=input
+RuntimeDirectory=super-tap
+DevicePolicy=closed
+DeviceAllow=char-input r
+CapabilityBoundingSet=
+IPAddressDeny=any
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+NoNewPrivileges=yes
+PrivateNetwork=yes
+ProtectClock=yes
+ProtectControlGroups=yes
+ProtectHome=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectSystem=strict
+RestrictAddressFamilies=AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+
+[Install]
+WantedBy=graphical.target

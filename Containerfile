@@ -7,12 +7,12 @@ COPY system_files /system_files
 FROM quay.io/fedora/fedora:44 AS shell
 
 RUN dnf5 install -y --setopt=install_weak_deps=False \
-    git gcc meson ninja-build vala valadoc golang npm python3-fonttools python3-brotli gjs \
+    git gcc meson ninja-build vala valadoc golang npm python3-fonttools python3-brotli python3-pillow gjs \
     gobject-introspection-devel gtk4-devel gtk4-layer-shell-devel json-glib-devel \
     NetworkManager-libnm-devel wireplumber-devel pipewire-devel
 
 COPY shell /shell
-COPY docs/design/assets/geologica-*.woff2 /shell/fonts/
+COPY docs/design/assets/geologica-*.woff2 docs/design/assets/ribbon-*.webp /shell/assets/
 RUN bash /shell/build.sh
 
 FROM quay.io/fedora/fedora-bootc:44

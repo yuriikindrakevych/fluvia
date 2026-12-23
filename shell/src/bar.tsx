@@ -9,8 +9,10 @@ import Gtk from "gi://Gtk?version=4.0"
 import Pango from "gi://Pango?version=1.0"
 import { createBinding, createComputed, For, onCleanup } from "ags"
 import { createPoll } from "ags/time"
+import { accounts, current } from "./accounts"
 import { formatDate, t } from "./i18n"
 import * as niri from "./niri"
+import { toggle } from "./popup"
 
 function Workspaces({ output }: { output: string }) {
     const own = niri.workspaces((all) => all.filter((w) => w.output === output))
@@ -75,14 +77,12 @@ function Sound() {
     const mute = createBinding(speaker, "mute")
 
     return (
-        <button
+        <image
+            iconName={createBinding(speaker, "volumeIcon")}
             tooltipText={createComputed(() =>
                 mute() ? t.muted : `${t.sound}: ${Math.round(volume() * 100)}%`,
             )}
-            onClicked={() => speaker.set_mute(!speaker.mute)}
-        >
-            <image iconName={createBinding(speaker, "volumeIcon")} />
-        </button>
+        />
     )
 }
 
@@ -94,6 +94,21 @@ function Battery() {
             <image iconName={createBinding(battery, "batteryIconName")} />
             <label label={createBinding(battery, "percentage")((p) => `${Math.round(p * 100)}%`)} />
         </box>
+    )
+}
+
+function Account() {
+    const name = createComputed(() => accounts().find((a) => a.id === current())?.name ?? "")
+
+    return (
+        <button
+            class="account"
+            visible={accounts((all) => all.length > 1)}
+            tooltipText={t.accounts}
+            onClicked={() => toggle("accounts")}
+        >
+            <label label={name} ellipsize={Pango.EllipsizeMode.END} maxWidthChars={16} />
+        </button>
     )
 }
 
@@ -125,6 +140,7 @@ export default function Bar({ monitor }: { monitor: Gdk.Monitor }) {
             <centerbox>
                 <box $type="start" class="pill">
                     <Workspaces output={monitor.connector!} />
+                    <Account />
                     <label
                         class="title"
                         visible={niri.title(Boolean)}
@@ -135,10 +151,14 @@ export default function Bar({ monitor }: { monitor: Gdk.Monitor }) {
                 </box>
                 <box $type="end" class="pill status" valign={Gtk.Align.CENTER}>
                     <Layout />
-                    <Network />
-                    <Sound />
-                    <Battery />
-                    <Clock />
+                    <button tooltipText={t.quick} onClicked={() => toggle("quick")}>
+                        <box spacing={18}>
+                            <Network />
+                            <Sound />
+                            <Battery />
+                            <Clock />
+                        </box>
+                    </button>
                 </box>
             </centerbox>
         </window>

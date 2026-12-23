@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Browser
+Name[uk]=Браузер
+Comment=Opens links in the current account
+Exec=/usr/libexec/shell-request browser %u
+Icon=google-chrome
+NoDisplay=true
+MimeType=text/html;x-scheme-handler/http;x-scheme-handler/https;

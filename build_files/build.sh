@@ -24,6 +24,10 @@ PACKAGES=(
     wireplumber-libs
     adwaita-icon-theme
 
+    # Екран блокування
+    swaylock
+    swayidle
+
     # Вхід у систему
     greetd
     tuigreet
@@ -71,8 +75,10 @@ dnf5 install -y \
 rm -f /etc/cron.daily/google-chrome
 sed -i 's/^enabled=1/enabled=0/' /etc/yum.repos.d/google-chrome.repo
 
-systemctl enable greetd.service bluetooth.service
-systemctl --global enable fluvia-shell.service
+systemctl enable greetd.service bluetooth.service super-tap.service
+systemctl --global enable fluvia-shell.service fluvia-idle.service
+chmod 0755 /usr/libexec/shell-request
+glib-compile-schemas /usr/share/glib-2.0/schemas
 systemctl set-default graphical.target
 
 # Оновлення запускає користувач: таймер бази сам перезавантажив би ноутбук

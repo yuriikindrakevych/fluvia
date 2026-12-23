@@ -1,6 +1,7 @@
 // Системні налаштування niri. ~/.config/niri/config.kdl має перевагу над цим файлом.
-// Етап 1: оболонки ще немає, програми відкриваються клавішами.
-// Super+T термінал, Super+B браузер, Super+Shift+/ список клавіш, Super+Shift+E вихід.
+// Сама клавіша Super відкриває рядок запиту: її розпізнає служба super-tap, а не niri.
+// Super+D те саме, Super+N швидкі налаштування, Super+A акаунти, Super+B браузер, Super+T термінал,
+// Super+Escape блокування, Super+Shift+E вимкнення, Super+Shift+/ список клавіш.
 
 input {
     keyboard {
@@ -39,12 +40,22 @@ layout {
 
 prefer-no-csd
 
+hotkey-overlay {
+    skip-at-startup
+}
+
 screenshot-path "~/Pictures/Screenshots/%Y-%m-%d %H-%M-%S.png"
 
 binds {
-    Mod+B hotkey-overlay-title="Browser: Google Chrome" { spawn "google-chrome-stable"; }
+    Mod+D repeat=false hotkey-overlay-title="Рядок запиту (або сама Super)" { spawn "/usr/libexec/shell-request" "launcher"; }
+    Mod+N repeat=false hotkey-overlay-title="Швидкі налаштування" { spawn "/usr/libexec/shell-request" "quick"; }
+    Mod+A repeat=false hotkey-overlay-title="Акаунти" { spawn "/usr/libexec/shell-request" "accounts"; }
+    Mod+B repeat=false hotkey-overlay-title="Браузер" { spawn "/usr/libexec/shell-request" "browser"; }
+    Mod+Escape repeat=false hotkey-overlay-title="Заблокувати екран" { spawn "swaylock" "-f"; }
+    Mod+Shift+E repeat=false hotkey-overlay-title="Вийти, перезавантажити, вимкнути" { spawn "/usr/libexec/shell-request" "session"; }
+    Ctrl+Alt+Delete repeat=false { spawn "/usr/libexec/shell-request" "session"; }
     Mod+Shift+Slash { show-hotkey-overlay; }
-    Mod+T hotkey-overlay-title="Open a Terminal: alacritty" { spawn "alacritty"; }
+    Mod+T hotkey-overlay-title="Термінал" { spawn "alacritty"; }
     XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1+ -l 1.0"; }
     XF86AudioLowerVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1-"; }
     XF86AudioMute        allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"; }
@@ -155,8 +166,6 @@ binds {
     Print { screenshot; }
     Ctrl+Print { screenshot-screen; }
     Alt+Print { screenshot-window; }
-    Mod+Escape allow-inhibiting=false { toggle-keyboard-shortcuts-inhibit; }
-    Mod+Shift+E { quit; }
-    Ctrl+Alt+Delete { quit; }
+    Mod+Shift+Escape allow-inhibiting=false { toggle-keyboard-shortcuts-inhibit; }
     Mod+Shift+P { power-off-monitors; }
 }

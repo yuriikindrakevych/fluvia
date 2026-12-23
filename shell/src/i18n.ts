@@ -1,4 +1,4 @@
-import GLib from "gi://GLib?version=2.0"
+import { settings } from "./settings"
 
 const en = {
     workspace: "Workspace",
@@ -9,6 +9,51 @@ const en = {
     sound: "Sound",
     muted: "Sound is off",
     battery: "Battery",
+    brightness: "Brightness",
+    quick: "Quick settings",
+
+    ask: "What to do?",
+    nothing: "Nothing found",
+
+    lock: "Lock",
+    sleep: "Sleep",
+    logout: "Log out",
+    reboot: "Restart",
+    poweroff: "Power off",
+
+    on: "On",
+    off: "Off",
+    back: "Back",
+    wifi: "Wi-Fi",
+    noWifi: "No adapter",
+    bluetooth: "Bluetooth",
+    noBluetooth: "No adapter",
+    networks: "Networks",
+    devices: "Devices",
+    searching: "Searching…",
+    connected: "Connected",
+    connecting: "Connecting…",
+    saved: "Saved",
+    password: "Password",
+    connect: "Connect",
+    wrongPassword: "Wrong password",
+    connectionFailed: "Could not connect",
+    dnd: "Do not disturb",
+    theme: "Theme",
+    dark: "Dark",
+    light: "Light",
+    language: "Language",
+    languageName: "English",
+
+    notifications: "Notifications",
+    noNotifications: "No notifications",
+    clear: "Clear",
+    close: "Close",
+
+    accounts: "Accounts",
+    findAccount: "Find or add an account",
+    mainAccount: "Main",
+    addAccount: (name: string) => `Add account “${name}”`,
 }
 
 const uk: typeof en = {
@@ -20,12 +65,54 @@ const uk: typeof en = {
     sound: "Звук",
     muted: "Звук вимкнено",
     battery: "Батарея",
+    brightness: "Яскравість",
+    quick: "Швидкі налаштування",
+
+    ask: "Що зробити?",
+    nothing: "Нічого не знайдено",
+
+    lock: "Заблокувати",
+    sleep: "Сон",
+    logout: "Вийти",
+    reboot: "Перезавантажити",
+    poweroff: "Вимкнути",
+
+    on: "Увімкнено",
+    off: "Вимкнено",
+    back: "Назад",
+    wifi: "Wi-Fi",
+    noWifi: "Немає адаптера",
+    bluetooth: "Bluetooth",
+    noBluetooth: "Немає адаптера",
+    networks: "Мережі",
+    devices: "Пристрої",
+    searching: "Шукаю…",
+    connected: "Під'єднано",
+    connecting: "Під'єдную…",
+    saved: "Збережена",
+    password: "Пароль",
+    connect: "Під'єднати",
+    wrongPassword: "Неправильний пароль",
+    connectionFailed: "Не вдалося під'єднати",
+    dnd: "Не турбувати",
+    theme: "Тема",
+    dark: "Темна",
+    light: "Світла",
+    language: "Мова",
+    languageName: "Українська",
+
+    notifications: "Сповіщення",
+    noNotifications: "Сповіщень немає",
+    clear: "Очистити",
+    close: "Закрити",
+
+    accounts: "Акаунти",
+    findAccount: "Знайти або додати акаунт",
+    mainAccount: "Основний",
+    addAccount: (name) => `Додати акаунт «${name}»`,
 }
 
-// Українська основна. Вибір мови з'явиться у швидких налаштуваннях
-const language = GLib.getenv("SHELL_LANG") === "en" ? "en" : "uk"
-
-export const t = language === "en" ? en : uk
+export const t = settings.language === "en" ? en : uk
 
 export const formatDate = (date: Date) =>
-    date.toLocaleDateString(language, { weekday: "long", day: "numeric", month: "long" })
+    date.toLocaleDateString(settings.language, { weekday: "long", day: "numeric", month: "long" })

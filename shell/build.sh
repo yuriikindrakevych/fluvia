@@ -15,9 +15,11 @@ fetch() {
 fetch astal /tmp/astal "$ASTAL_COMMIT"
 fetch ags /tmp/ags "$AGS_COMMIT"
 
-for lib in astal/io astal/gtk4 network wireplumber battery; do
+for lib in astal/io astal/gtk4 apps battery bluetooth network notifd wireplumber; do
     build="/tmp/build/$lib"
-    meson setup "$build" "/tmp/astal/lib/$lib" --prefix=/usr --libdir=lib64 --buildtype=release
+    options=()
+    case $lib in apps | notifd) options=(-Dcli=false) ;; esac
+    meson setup "$build" "/tmp/astal/lib/$lib" --prefix=/usr --libdir=lib64 --buildtype=release "${options[@]}"
     meson install -C "$build"
     DESTDIR=/tmp/stage meson install -C "$build" --no-rebuild
 done
@@ -26,14 +28,19 @@ npm ci --prefix /tmp/ags --omit=dev --ignore-scripts
 meson setup /tmp/build/ags /tmp/ags --prefix=/usr
 meson install -C /tmp/build/ags
 
-install -d /out/usr/bin /out/usr/lib64/girepository-1.0
+install -d /out/usr/{bin,libexec} /out/usr/lib64/girepository-1.0 /out/usr/share/{glib-2.0/schemas,backgrounds/ribbons}
 cp -a /tmp/stage/usr/lib64/lib*.so.* /out/usr/lib64/
 cp -a /tmp/stage/usr/lib64/girepository-1.0/*.typelib /out/usr/lib64/girepository-1.0/
+cp -a /tmp/stage/usr/share/glib-2.0/schemas/*.xml /out/usr/share/glib-2.0/schemas/
 ags bundle "$(dirname "$0")/src/app.tsx" /out/usr/bin/fluvia-shell --gtk 4
 chmod 0755 /out/usr/bin/fluvia-shell
 
+gcc -O2 -Wall -Wextra -Werror -D_FORTIFY_SOURCE=3 -D_GNU_SOURCE -o /out/usr/libexec/super-tap "$(dirname "$0")/super-tap.c"
+
+python3 "$(dirname "$0")/wallpaper.py" "$(dirname "$0")/assets" /out/usr/share/backgrounds/ribbons
+
 # GTK не читає woff2, тому шрифт макета перетворюємо на ttf
 install -d /out/usr/share/fonts/geologica
-for font in "$(dirname "$0")"/fonts/*.woff2; do
+for font in "$(dirname "$0")"/assets/*.woff2; do
     python3 -m fontTools.ttLib.woff2 decompress -o "/out/usr/share/fonts/geologica/$(basename "$font" .woff2).ttf" "$font"
 done
