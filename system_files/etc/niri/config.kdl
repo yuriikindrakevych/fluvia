@@ -40,6 +40,12 @@ layout {
 
 prefer-no-csd
 
+// Власний курсор: стрілка зі складеної стрічки, її малює shell/cursor.py
+cursor {
+    xcursor-theme "ribbons"
+    xcursor-size 24
+}
+
 // Нове вікно займає весь екран під панеллю. Super+M повертає пів екрана, Super+R змінює ширину
 window-rule {
     open-maximized-to-edges true

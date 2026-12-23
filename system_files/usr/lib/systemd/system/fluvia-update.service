@@ -1,0 +1,15 @@
+[Unit]
+Description=Download a new system image
+# Нова версія чекає поруч зі старою і вмикається після перезавантаження.
+# Стан для кнопки в оболонці: running, ready, current або failed
+ConditionPathIsDirectory=/run/fluvia-update
+
+[Service]
+Type=oneshot
+ExecStartPre=/usr/bin/bash -c 'echo running >/run/fluvia-update/state'
+ExecStart=/usr/bin/bootc upgrade --quiet
+ExecStartPost=/usr/bin/bash -c 'set -eo pipefail; staged=$$(bootc status --format json | jq -c .status.staged); [ "$$staged" = null ] && state=current || state=ready; echo $$state >/run/fluvia-update/state'
+ExecStopPost=/usr/bin/bash -c '[ "$$SERVICE_RESULT" = success ] || echo failed >/run/fluvia-update/state'
+# Завантаження не має заважати роботі
+Nice=19
+IOSchedulingClass=idle

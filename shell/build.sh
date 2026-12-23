@@ -48,6 +48,7 @@ bundle lock.tsx /out/usr/libexec/lock-screen
 gcc -O2 -Wall -Wextra -Werror -D_FORTIFY_SOURCE=3 -D_GNU_SOURCE -o /out/usr/libexec/super-tap "$(dirname "$0")/super-tap.c"
 
 python3 "$(dirname "$0")/wallpaper.py" "$(dirname "$0")/assets" /out/usr/share/backgrounds/ribbons
+python3 "$(dirname "$0")/cursor.py" /out/usr/share/icons/ribbons
 
 # GTK не читає woff2, тому шрифт макета перетворюємо на ttf
 install -d /out/usr/share/fonts/geologica

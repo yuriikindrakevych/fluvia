@@ -12,6 +12,7 @@ import Popup, { close, toggle } from "./popup"
 import { lock } from "./session"
 import { change, settings } from "./settings"
 import { applyTheme, theme } from "./theme"
+import { state, update } from "./update"
 import { openWifi, wifi, WifiList } from "./wifi"
 
 type Page = "main" | "wifi" | "bluetooth"
@@ -42,7 +43,7 @@ function Tile({ icon, label, detail, active = false, sensitive = true, onClicked
             <button hexpand onClicked={onClicked}>
                 <box spacing={12}>
                     <image iconName={icon} pixelSize={18} />
-                    <box orientation={Gtk.Orientation.VERTICAL} valign={Gtk.Align.CENTER}>
+                    <box hexpand orientation={Gtk.Orientation.VERTICAL} valign={Gtk.Align.CENTER}>
                         <label class="strong" xalign={0} label={label} />
                         <label
                             class="soft small"
@@ -150,6 +151,16 @@ function Tiles() {
                     }}
                 />
             </box>
+            <Tile
+                icon={state((s) =>
+                    s === "ready" ? "system-reboot-symbolic" : "software-update-available-symbolic",
+                )}
+                label={t.update}
+                detail={state((s) => t[s])}
+                active={state((s) => s === "running" || s === "ready")}
+                // Меню сеансу питає ще раз, щоб не перезавантажити випадково
+                onClicked={() => (state.peek() === "ready" ? toggle("session") : update())}
+            />
         </box>
     )
 }
