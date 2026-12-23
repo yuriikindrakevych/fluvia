@@ -5,6 +5,8 @@ After=graphical-session.target
 Requisite=graphical-session.target
 
 [Service]
+# Спрощений режим: оболонку малює процесор. Вона майже нерухома, а відеокарта ноутбука стара
+Environment=GDK_DISABLE=gl GSK_RENDERER=cairo
 ExecStart=/usr/bin/fluvia-shell
 Restart=on-failure
 RestartSec=1

@@ -102,3 +102,5 @@ find /var -mindepth 1 \( -path /var/cache -o -path /var/log -o -path /var/tmp \)
 niri validate --config /etc/niri/config.kdl
 test -x /opt/google/chrome/chrome
 command -v claude tuigreet niri-session fluvia-shell
+# Без цього модуля вікна оболонки не кріпляться до екрана, а запуск помилки не дає
+test -e "$(sed -n 's/^LD_PRELOAD="\([^"]*\)".*/\1/p' /usr/bin/fluvia-shell)"
