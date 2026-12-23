@@ -15,6 +15,15 @@ PACKAGES=(
     mesa-dri-drivers
     google-noto-sans-fonts
 
+    # Бібліотеки оболонки, сама вона збирається окремо в Containerfile
+    gjs
+    gtk4
+    gtk4-layer-shell
+    json-glib
+    NetworkManager-libnm
+    wireplumber-libs
+    adwaita-icon-theme
+
     # Вхід у систему
     greetd
     tuigreet
@@ -63,6 +72,7 @@ rm -f /etc/cron.daily/google-chrome
 sed -i 's/^enabled=1/enabled=0/' /etc/yum.repos.d/google-chrome.repo
 
 systemctl enable greetd.service bluetooth.service
+systemctl --global enable fluvia-shell.service
 systemctl set-default graphical.target
 
 # Оновлення запускає користувач: таймер бази сам перезавантажив би ноутбук
@@ -82,4 +92,4 @@ find /var -mindepth 1 \( -path /var/cache -o -path /var/log -o -path /var/tmp \)
 # Зупинити збірку, якщо немає головного
 niri validate --config /etc/niri/config.kdl
 test -x /opt/google/chrome/chrome
-command -v claude tuigreet niri-session
+command -v claude tuigreet niri-session fluvia-shell
