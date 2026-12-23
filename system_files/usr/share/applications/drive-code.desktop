@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Drive Code
+Comment=Code editor with Claude
+Comment[uk]=Редактор коду з Claude
+Keywords=editor;code;claude;редактор;код;
+Exec=/usr/bin/google-chrome-stable --app=https://drivecode.fluviaweb.com/
+Icon=drive-code
+Categories=Development;
+StartupWMClass=chrome-drivecode.fluviaweb.com__-Default

@@ -49,17 +49,20 @@ function accountOf(window: niri.Window): string | null {
     }
 }
 
-function lastWindow(id: string) {
+/** Вебпрограми, як-от Drive Code, живуть у тому самому Chrome, але сторінок у них не відкривають */
+const isBrowser = (window: niri.Window) => !window.app_id?.startsWith("chrome-")
+
+function lastWindow(id: string, matches: (window: niri.Window) => boolean = () => true) {
     const time = ({ focus_timestamp: f }: niri.Window) => (f ? f.secs + f.nanos / 1e9 : 0)
     return [...niri.windows.values()]
-        .filter((window) => accountOf(window) === id)
+        .filter((window) => matches(window) && accountOf(window) === id)
         .sort((a, b) => time(b) - time(a))[0]
 }
 
 /** Відкриває браузер або посилання в поточному акаунті */
 export async function openBrowser(url?: string) {
     const id = current.peek()
-    const window = lastWindow(id)
+    const window = lastWindow(id, isBrowser)
     const profile = id === MAIN ? [] : [`--user-data-dir=${directory(id)}`]
 
     await niri.spawn("google-chrome-stable", ...profile, ...(url ? ["--", url] : []))
